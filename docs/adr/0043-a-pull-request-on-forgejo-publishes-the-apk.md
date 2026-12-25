@@ -11,7 +11,7 @@ The app builds run on GitHub: they need its macOS runner and the Infisical ident
 ## Decision
 
 - `apk.yml` builds, signs and uploads. It then prints the key and the version in its run summary, and says that nothing is published yet.
-- A person sets both values in `helm/values.yaml`, in one pull request on Forgejo titled `chore(deploy): publish vX.Y.Z at /download/android`. Its merge publishes the build.
+- A person sets both values in `helm/values.yaml`, in one pull request on Forgejo whose commit is `chore(deploy): publish vX.Y.Z at /download/android`. Its merge publishes the build.
 - The job's GitHub token can no longer write to the repository.
 
 ## Alternatives
@@ -23,7 +23,7 @@ The app builds run on GitHub: they need its macOS runner and the Infisical ident
 
 - A release has one more step, and forgetting it leaves the old build on the page. TestFlight is not affected: `ipa.yml` uploads to Apple itself.
 - The change that publishes is reviewed and passes the required checks like any other.
-- The title must start with `chore(deploy)`: the release button and git-cliff skip those commits.
+- The commit subject must start with `chore(deploy)`: the release button and git-cliff skip those commits.
 
 ## Reversibility
 

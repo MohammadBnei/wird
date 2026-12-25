@@ -118,7 +118,7 @@ func load(getenv func(string) string) (Config, error) {
 	if c.API.APKKey != "" && models == (api.Models{}) {
 		errs = append(errs, errors.New("WIRD_APK_KEY is set but no WIRD_MODELS_S3_* store is"))
 	}
-	// apk.yml writes the two together. A version alone is the page printing a
+	// The two are set together (ADR 0043). A version alone is the page printing a
 	// release beside a button that answers 503.
 	if c.API.APKVersion != "" && c.API.APKKey == "" {
 		errs = append(errs, errors.New("WIRD_APK_VERSION is set but WIRD_APK_KEY is not"))

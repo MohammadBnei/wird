@@ -18,9 +18,8 @@ name: apk
 
 on:
   # Dispatched on main by release-app.yml with the release tag as the `tag`
-  # input, it checks out that tag, builds and publishes. Dispatched by hand
-  # from main with no tag, it builds and uploads but does not publish: only a
-  # tag moves /download/android. The workflow file that runs is always main's,
+  # input, it checks out that tag, builds, uploads and prints what to publish.
+  # Dispatched by hand from main with no tag, it builds and uploads only. The workflow file that runs is always main's,
   # never a tag's: the Infisical identity accepts this file only from main
   # (its workflow_ref bound claim), so no other workflow, branch or tag can
   # read the keystore (ADR 0042).
@@ -30,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build and publish (vX.Y.Z); empty builds main without publishing
+        description: Release tag to build and upload (vX.Y.Z); empty builds main, which no release names
         type: string
         default: ''
       pepk:
@@ -361,7 +360,7 @@ jobs:
       # The closed track ("alpha"), because that is where Play's 14-day,
       # 12-tester clock for a new personal account runs. Production is
       # promoted by hand in the Console. Pinned to a commit: it holds the
-      # service account. Only a tag uploads, as only a tag publishes the APK:
+      # service account. Only a tag uploads, as only a tag is a release:
       # a run from main builds a fresh 2000+N code that no release owns, and
       # testers would get it.
       - name: Upload to Play (closed testing)

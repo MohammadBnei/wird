@@ -1,10 +1,10 @@
-# The release button: Actions -> release-app -> Run workflow, on main. The one
-# way an APK reaches /download/android.
+# The release button: Actions -> release-app -> Run workflow, on main. It
+# builds what a pull request on Forgejo then puts at /download/android (ADR 0043).
 #
 #   app-checks (analyze + tests)
 #     -> the latest vX.Y.Z tag on main, cut by release.yml (ADR 0041)
 #     -> dispatch apk.yml (and ipa.yml) on main with that tag as input: build,
-#        sign, upload, publish
+#        sign, upload
 #
 # Nothing is typed and nothing is tagged here: release.yml's git-cliff job owns
 # the one version line, server and app alike, and this button ships the newest
@@ -21,7 +21,7 @@
 # WHY A DISPATCH AND NOT THE TAG PUSH. A tag pushed with the built-in
 # GITHUB_TOKEN starts no workflow; a workflow_dispatch is the one event that
 # token may start. Dispatched on main with the tag as the `tag` input, apk.yml
-# checks out the tag and publishes. The workflow file that runs is main's, never
+# checks out the tag and builds it. The workflow file that runs is main's, never
 # the tag's: a tag pushed by hand on an unreviewed commit would carry its own
 # workflow and could drop the "tag is on main" checks, and the Infisical
 # identities (keystore, App Store key) accept only main's file. ADR 0022, 0042.
@@ -82,7 +82,7 @@ jobs:
           tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null) || tag=''
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
             || { echo "::error::no vX.Y.Z tag on main (got '$tag'); release.yml cuts them"; exit 1; }
-          # The commits release.yml and apk.yml push themselves; anything else
+          # The commits that only deploy or publish a release; anything else
           # past the tag is work no release holds yet. A copy of `bots` in the
           # ukubi-ci release.yml that release.yml pins (and of its git-cliff
           # skip list): change both when bumping that pin.
@@ -95,8 +95,8 @@ jobs:
           published=$(sed -n -E '/^  - name: WIRD_APK_VERSION$/{n;s/^    value: "(.*)"$/\1/p;}' helm/values.yaml)
           [ "$published" != "${tag#v}" ] \
             || { echo "::error::$tag is already published at /download/android; a new release comes from release.yml"; exit 1; }
-          # values.yaml names the tag only once apk.yml's publish step pushes,
-          # minutes after this button dispatched it. A run on the tag that is
+          # values.yaml names the tag only once its pull request on Forgejo
+          # is merged and mirrored here, well after this button dispatched it. A run on the tag that is
           # queued, running or green means it is already shipping; only a failed
           # or cancelled one leaves it to ship again.
           # The runs are on main now; apk.yml's run-name carries the tag.
@@ -106,7 +106,7 @@ jobs:
             || { echo "::error::apk.yml already has a run for $tag; re-run a failed one by hand instead of pressing again"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Build and publish
+      - name: Build and upload
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}
