@@ -2549,6 +2549,12 @@ abstract class AppLocalizations {
   /// **'Fewer senses'**
   String get study_fewerSenses;
 
+  /// Tooltip and label of the hear button after a press that made no sound: the recitation is not on the phone and could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'This word could not be played'**
+  String get study_wordUnheard;
+
   /// Tooltip and label of the button in the reading screen's sheet that plays only the open word's recitation.
   ///
   /// In en, this message translates to:

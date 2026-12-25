@@ -629,6 +629,12 @@ void main() {
     await tester.tap(find.byKey(const Key('hear word')));
     await settlePlayer(tester);
     expect(heard, findsOneWidget);
+    expect(
+      find.byIcon(Icons.volume_off_rounded),
+      findsOneWidget,
+      reason: 'with the sheet expanded the tile is hidden, and the button '
+          'alone can say nothing sounded',
+    );
   });
 
   testWidgets("the other ayas show a root's aya with none of its root's words "

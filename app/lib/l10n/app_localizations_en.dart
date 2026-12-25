@@ -1490,6 +1490,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get study_fewerSenses => 'Fewer senses';
 
   @override
+  String get study_wordUnheard => 'This word could not be played';
+
+  @override
   String get study_hearWord => 'Hear this word';
 
   @override

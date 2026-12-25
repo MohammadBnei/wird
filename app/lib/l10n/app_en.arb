@@ -1918,6 +1918,10 @@
   "@study_fewerSenses": {
     "description": "Under a root's senses in the reading screen's sheet, when all of them are open: closes the list back to the first two."
   },
+  "study_wordUnheard": "This word could not be played",
+  "@study_wordUnheard": {
+    "description": "Tooltip and label of the hear button after a press that made no sound: the recitation is not on the phone and could not be fetched."
+  },
   "study_hearWord": "Hear this word",
   "@study_hearWord": {
     "description": "Tooltip and label of the button in the reading screen's sheet that plays only the open word's recitation."

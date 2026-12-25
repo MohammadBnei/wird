@@ -766,6 +766,7 @@ class _StudyScreenState extends State<StudyScreen> {
       sensesOpen: _prefs.sensesOpen,
       onSensesOpen: (open) => _prefs.setSensesOpen(open),
       onHear: _speak,
+      unheard: _unheard,
       onAya: (aya) {
         _release();
         setState(() => _away = aya);

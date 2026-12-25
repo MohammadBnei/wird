@@ -66,6 +66,7 @@ class RootSheet extends StatelessWidget {
     required this.sensesOpen,
     required this.onSensesOpen,
     this.onHear,
+    this.unheard,
     this.previous,
     this.next,
   });
@@ -135,6 +136,10 @@ class RootSheet extends StatelessWidget {
   /// Sounds this word alone. Null where the sheet cannot sound it.
   final void Function(StudyWord word)? onHear;
 
+  /// The word last asked for that could not sound. Its button says so: with
+  /// the sheet expanded, its tile in the sūra is out of sight.
+  final int? unheard;
+
   @override
   Widget build(BuildContext context) {
     final n = Nocturne.of(context);
@@ -200,6 +205,7 @@ class RootSheet extends StatelessWidget {
           sensesOpen: sensesOpen,
           onSensesOpen: onSensesOpen,
           onHear: onHear,
+          unheard: unheard,
         )._content(context, Nocturne.of(context), AppLocalizations.of(context)!);
 
   /// The word and its root's first senses, and below the fold the verdict,
@@ -393,10 +399,16 @@ class RootSheet extends StatelessWidget {
                   if (onHear != null)
                     IconButton(
                       key: const Key('hear word'),
-                      tooltip: l.study_hearWord,
-                      visualDensity: VisualDensity.compact,
+                      tooltip: unheard == word.id
+                          ? l.study_wordUnheard
+                          : l.study_hearWord,
                       iconSize: 18,
-                      icon: Icon(Icons.volume_up_rounded, color: n.textAt(0.7)),
+                      icon: Icon(
+                        unheard == word.id
+                            ? Icons.volume_off_rounded
+                            : Icons.volume_up_rounded,
+                        color: n.textAt(0.7),
+                      ),
                       onPressed: () => onHear!(word),
                     ),
                 ],
