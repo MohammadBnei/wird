@@ -666,28 +666,19 @@ func wholeDatabase(t *testing.T, pool *pgxpool.Pool) map[string][]map[string]str
 // before the inbox, and the daily rewrite that was supposed to mitigate it
 // took it from two of three to three of three by turning the last report's
 // transaction into a gap like the rest.
+//
+// Transaction ids are the whole server's, so another database on it can spend
+// one right after a reporter's op and look like that gap: CI's jobs share a
+// server. A leak is there on every try and a neighbour is not, so one clean
+// try is the proof.
 func TestAReportsArrivalLeavesNoGapInTheTransactionIds(t *testing.T) {
-	db, pool := testenv.Postgres(t)
-
-	// Readers who never report, so that naming a reporter is a fact about
-	// reporting rather than about being one of the readers here at all.
-	for i := range 3 {
-		user := reader(t, db, fmt.Sprintf("sub-gap-quiet-%d", i))
-		land(t, db, user, understood(opID(1000+i), 1001+i, time.Now()))
+	const tries = 10
+	db, pool, named := reportersInGaps(t)
+	for try := 1; named && try < tries; try++ {
+		db, pool, named = reportersInGaps(t)
 	}
-	reporters := map[string]bool{}
-	for i := range 3 {
-		user := reader(t, db, fmt.Sprintf("sub-gap-reporter-%d", i))
-		land(t, db, user, understood(opID(1010+i), 2001+i, time.Now()))
-		land(t, db, user, reportOp(opID(1020+i), "bug", fmt.Sprintf("report %d: the audio stops", i)))
-		reporters[user] = true
-	}
-	sweep(t, db)
-
-	for _, user := range namedByGaps(t, pool) {
-		if reporters[user] {
-			t.Errorf("a gap in the transaction ids names a reader who reported, so a report still says when its author flushed")
-		}
+	if named {
+		t.Errorf("in %d tries out of %d a gap in the transaction ids names a reader who reported, so a report still says when its author flushed", tries, tries)
 	}
 
 	// Staged by hand, so a walk that has stopped working cannot read as a
@@ -705,6 +696,30 @@ func TestAReportsArrivalLeavesNoGapInTheTransactionIds(t *testing.T) {
 	if !slices.Contains(namedByGaps(t, pool), staged) {
 		t.Fatal("a report written in a transaction of its own was not found by the walk over the gaps, so the walk proves nothing")
 	}
+}
+
+// reportersInGaps has readers report in a database of their own, sweeps, and
+// says whether a gap names one of the reporters.
+func reportersInGaps(t *testing.T) (*store.Store, *pgxpool.Pool, bool) {
+	t.Helper()
+	db, pool := testenv.Postgres(t)
+
+	// Readers who never report, so that naming a reporter is a fact about
+	// reporting rather than about being one of the readers here at all.
+	for i := range 3 {
+		user := reader(t, db, fmt.Sprintf("sub-gap-quiet-%d", i))
+		land(t, db, user, understood(opID(1000+i), 1001+i, time.Now()))
+	}
+	reporters := map[string]bool{}
+	for i := range 3 {
+		user := reader(t, db, fmt.Sprintf("sub-gap-reporter-%d", i))
+		land(t, db, user, understood(opID(1010+i), 2001+i, time.Now()))
+		land(t, db, user, reportOp(opID(1020+i), "bug", fmt.Sprintf("report %d: the audio stops", i)))
+		reporters[user] = true
+	}
+	sweep(t, db)
+
+	return db, pool, slices.ContainsFunc(namedByGaps(t, pool), func(user string) bool { return reporters[user] })
 }
 
 // The failure: a report is written to the table an operator reads at the
