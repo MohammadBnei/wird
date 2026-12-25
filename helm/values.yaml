@@ -137,11 +137,11 @@ env:
   # key and a download resumed across a release never mixes two builds.
   # Empty answers 503 ("not published yet"); set with no store, the API refuses to start.
   - name: WIRD_APK_KEY
-    value: "android/wird-504026eced2f.apk"
+    value: "android/wird-926505de9aef.apk"
   # The release that key is, as the page prints it beside its button. From the
   # same run summary as WIRD_APK_KEY, and changed with it.
   - name: WIRD_APK_VERSION
-    value: "0.0.14"
+    value: "0.3.2"
   # Trailing slash deliberate: go-oidc compares the discovery document's
   # `issuer` claim against this string verbatim, and authentik publishes it
   # with the slash. app/lib/data/auth.dart carries the same value.
