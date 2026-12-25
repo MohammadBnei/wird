@@ -669,8 +669,11 @@ func wholeDatabase(t *testing.T, pool *pgxpool.Pool) map[string][]map[string]str
 //
 // Transaction ids are the whole server's, so another database on it can spend
 // one right after a reporter's op and look like that gap: CI's jobs share a
-// server. A leak is there on every try and a neighbour is not, so one clean
-// try is the proof.
+// server. A leak in the write path is there on every try and a neighbour
+// rarely is, so one clean try passes.
+//
+// ponytail: a leak that shows only sometimes can pass too. Catching it needs a
+// Postgres that no other job uses.
 func TestAReportsArrivalLeavesNoGapInTheTransactionIds(t *testing.T) {
 	const tries = 10
 	db, pool, named := reportersInGaps(t)
