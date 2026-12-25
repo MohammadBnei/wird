@@ -59,6 +59,7 @@ flowchart LR
 flowchart TD
   ev{"event"}
   pr["checks.yml<br/>go-checks x2, gates"]
+  qu["quality.yml<br/>the Go gate, server and jidhr"]
   tr["trailers.yml<br/>base..head only"]
   rel["release.yml"]
   checks["checks job<br/>calls checks.yml"]
@@ -69,6 +70,7 @@ flowchart TD
   argo["ArgoCD sync"]
   done(["image in registry only"])
   ev -->|pull_request| pr
+  ev -->|pull_request, push to main| qu
   ev -->|pull_request| tr
   ev -->|push to main| rel
   ev -->|workflow_dispatch| rel
@@ -101,7 +103,7 @@ flowchart LR
 
 The filter has a cost. A Markdown-only push is not released, and neither is a code commit whose run sees a human commit land after it: that run leaves the newer commits to their own run, which a Markdown-only push never gets. The next code push releases them all. To release now, run the `release` workflow by hand on `main` from Forgejo's Actions tab ([ADR 0041](../adr/0041-one-version-line-cut-by-git-cliff.md#consequences)).
 
-Pull requests do not run `release.yml`. They run `checks.yml` (the Go half of the gate) and `trailers.yml` (the commit rules). Both are short callers of the reusable workflows in [ukubi-ci](https://github.com/MohammadBnei/ukubi-ci), pinned by commit hash.
+Pull requests do not run `release.yml`. They run `checks.yml` (the Go half of the gate), `quality.yml` (the linters and the complexity limits, below) and `trailers.yml` (the commit rules). `checks.yml` and `trailers.yml` are short callers of the reusable workflows in [ukubi-ci](https://github.com/MohammadBnei/ukubi-ci), pinned by commit hash.
 
 ```yaml
 on:
@@ -143,6 +145,8 @@ on:
 [checks.yml:24-44](../../.github/workflows/checks.yml#L24-L44) · gates job [checks.yml:59-80](../../.github/workflows/checks.yml#L59-L80)
 
 No image is built on a pull request (the owner's call in the CI/CD split): a Dockerfile that no longer builds fails on `main`, before anything is pinned. The commit rules live in [trailers.yml](../../.github/workflows/trailers.yml): Conventional subjects, and no AI attribution of any kind.
+
+`quality.yml` runs the Go quality gate that every ukubi repo shares, `ukubicheck gate` from [ukubi-go](https://github.com/MohammadBnei/ukubi-go#the-gate), once for `server` and once for `jidhr`. New code must pass the shared golangci-lint list, and a function already over a complexity limit may not grow. Older code is held to golangci-lint's default linters only, until its backlog is cleared. The rules live in ukubi-go. Each module keeps its own facts in `.gate.yml` ([server](../../server/.gate.yml), [jidhr](../../jidhr/.gate.yml)) and pins the version in `dev/gate/go.mod`. To run it yourself: `cd server && sh dev/gate.sh`. `scripts/qa.sh` runs it too.
 
 Only part of the Flutter half of the gate runs in CI: `app-checks.yml` runs `flutter analyze` and the tests minus the goldens on pull requests that touch `app/`. The goldens and the e2e journeys need fvm, a Mac and a device, and the runners have none of them. That is why you run `./scripts/qa.sh` yourself before you push. The one Go test that drives the Flutter client skips itself when fvm is missing: [zz_gate_e2e_test.go:24](../../server/internal/api/zz_gate_e2e_test.go#L24).
 

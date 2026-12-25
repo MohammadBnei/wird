@@ -1,0 +1,53 @@
+# The Go quality gate: ukubi-go's `ukubicheck gate`, one shared rule list for every ukubi repo, at the version each
+# module's dev/gate/go.mod pins. Same line on a laptop: `cd server && sh dev/gate.sh`. Each module's .gate.yml holds its facts.
+#
+# Its own file and not a job of checks.yml: release.yml calls that one, and a called workflow never saves the cache
+# (ukubi-ci's go-cache saves on a push only). Here the push to main saves it and every PR restores it.
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server:
+    runs-on: k8s-ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the gate looks for the merge base and refuses a shallow clone
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: server/go.mod
+          cache: false
+      - uses: MohammadBnei/ukubi-ci/actions/go-gate@f19644a7e0257c8c1e4f624771b372fc09bf46a3 # v0.20.10
+        with:
+          working-directory: server
+          epoch: ${{ vars.CACHE_EPOCH || 'e1' }}
+
+  jidhr:
+    runs-on: k8s-ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the gate looks for the merge base and refuses a shallow clone
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: jidhr/go.mod
+          cache: false
+      - uses: MohammadBnei/ukubi-ci/actions/go-gate@f19644a7e0257c8c1e4f624771b372fc09bf46a3 # v0.20.10
+        with:
+          working-directory: jidhr
+          epoch: ${{ vars.CACHE_EPOCH || 'e1' }}

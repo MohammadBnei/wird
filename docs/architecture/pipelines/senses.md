@@ -100,7 +100,7 @@ erDiagram
 
 ### 1. Draft one root at a time
 
-`rootdraft` reads the prompt from a file, never from code. By default it drafts every root in the corpus, commonest first, so a run cut short still covers the roots readers meet most. Roots already in the log are skipped unless `-force`, and `-dry` prints each assembled prompt and calls nothing ([config.go:48](../../../server/cmd/rootdraft/config.go#L48-L49), [main.go:259](../../../server/cmd/rootdraft/main.go#L259)).
+`rootdraft` reads the prompt from a file, never from code. By default it drafts every root in the corpus, commonest first, so a run cut short still covers the roots readers meet most. Roots already in the log are skipped unless `-force`, and `-dry` prints each assembled prompt and calls nothing ([config.go:48](../../../server/cmd/rootdraft/config.go#L48-L49), [main.go:259](../../../server/cmd/rootdraft/main.go#L272)).
 
 ```go
 	if c.Prompt == "" {
@@ -112,7 +112,7 @@ erDiagram
 ```
 [config.go:60](../../../server/cmd/rootdraft/config.go#L60-L65)
 
-The model is reached through any OpenAI-shaped endpoint, chosen with `-base-url` (else `OPENAI_BASE_URL`) and `-model`. The token comes from `HF_TOKEN`, else `OPENAI_API_KEY`, else `hf auth token`, and is never a flag, so `-h` cannot print it ([config.go:69](../../../server/cmd/rootdraft/config.go#L69), [config.go:76](../../../server/cmd/rootdraft/config.go#L76-L84)). Several roots are drafted at once, and one lock keeps each row whole in the file ([main.go:217](../../../server/cmd/rootdraft/main.go#L217-L249)).
+The model is reached through any OpenAI-shaped endpoint, chosen with `-base-url` (else `OPENAI_BASE_URL`) and `-model`. The token comes from `HF_TOKEN`, else `OPENAI_API_KEY`, else `hf auth token`, and is never a flag, so `-h` cannot print it ([config.go:69](../../../server/cmd/rootdraft/config.go#L69), [config.go:76](../../../server/cmd/rootdraft/config.go#L76-L84)). Several roots are drafted at once, and one lock keeps each row whole in the file ([main.go:217](../../../server/cmd/rootdraft/main.go#L234-L262)).
 
 ### 2. Fill the prompt with what the root is checked against
 
@@ -157,7 +157,7 @@ The model must answer with one JSON object holding four fields: the sense and th
 ```
 [draft.go:111](../../../server/cmd/rootdraft/draft.go#L111-L121)
 
-A run ends by naming the roots that failed, and whether the provider refused or the answer was wrong ([main.go:129](../../../server/cmd/rootdraft/main.go#L129-L145)).
+A run ends by naming the roots that failed, and whether the provider refused or the answer was wrong ([main.go:129](../../../server/cmd/rootdraft/main.go#L146-L162)).
 
 ### 4. Append to the drafting log
 
@@ -168,7 +168,7 @@ Each good draft becomes one line in the drafting log. The last line for a root i
 				root, tab(got.SenseEn), tab(got.SenseFr), tab(got.PoeticEn), tab(got.PoeticFr),
 				subject.LaneHow, s.prompt.sha, c.Model)
 ```
-[main.go:242](../../../server/cmd/rootdraft/main.go#L242-L244)
+[main.go:242](../../../server/cmd/rootdraft/main.go#L259-L259)
 
 The columns are `root`, `sense_en`, `sense_fr`, `poetic_en`, `poetic_fr`, `lane`, `prompt`, `model` ([main.go:49](../../../server/cmd/rootdraft/main.go#L49)).
 
