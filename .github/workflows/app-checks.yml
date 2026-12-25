@@ -25,7 +25,9 @@ concurrency:
 
 jobs:
   app:
-    runs-on: k8s-ubuntu-latest
+    # On GitHub, where the release button calls this, only GitHub's own runners
+    # exist: the cluster's label would wait there for ever.
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'k8s-ubuntu-latest' }}
     timeout-minutes: 30
     defaults:
       run:

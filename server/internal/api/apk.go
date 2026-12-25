@@ -46,7 +46,7 @@ func apk(store *modelStore, key string, log *slog.Logger) http.HandlerFunc {
 }
 
 // Which release /download/android hands out, so the page can say so beside its
-// button. WIRD_APK_VERSION is written by the same apk.yml step that writes
+// button. WIRD_APK_VERSION is set in the same change as
 // WIRD_APK_KEY, so the two never name different builds.
 const apkVersionPath = "GET /download/android/version"
 

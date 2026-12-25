@@ -1,6 +1,6 @@
 # Releasing the APK
 
-A release is one button. It checks the app, picks the newest release tag on `main`, and builds and publishes a signed Android APK at `https://wird.bnei.dev/download/android`, the link behind the public page's Download button. Nobody edits a version or types a tag: `release.yml` cuts the tags for the server and the app alike ([ADR 0041](../adr/0041-one-version-line-cut-by-git-cliff.md)). [ADR 0019](../adr/0019-the-apk-is-built-on-a-tag-and-published-by-ci.md) records the APK, and [ADR 0022](../adr/0022-a-release-is-cut-by-one-button-from-the-pubspec.md) records the button. The same button also feeds Google Play and TestFlight once they are switched on: see [releasing to the stores](releasing-to-stores.md).
+A release is one button and one small pull request. The button checks the app, picks the newest release tag on `main`, and builds and uploads a signed Android APK. The pull request publishes it at `https://wird.bnei.dev/download/android`, the link behind the public page's Download button. Nobody edits a version or types a tag: `release.yml` cuts the tags for the server and the app alike ([ADR 0041](../adr/0041-one-version-line-cut-by-git-cliff.md)). [ADR 0019](../adr/0019-the-apk-is-built-on-a-tag-and-published-by-ci.md) records the APK, and [ADR 0022](../adr/0022-a-release-is-cut-by-one-button-from-the-pubspec.md) records the button, and [ADR 0043](../adr/0043-a-pull-request-on-forgejo-publishes-the-apk.md) the pull request. The same button also feeds Google Play and TestFlight once they are switched on: see [releasing to the stores](releasing-to-stores.md).
 
 ```mermaid
 sequenceDiagram
@@ -19,7 +19,8 @@ sequenceDiagram
   RA->>APK: dispatch on main, tag as input
   APK->>APK: tag is vX.Y.Z and on main, then build and check the release key
   APK->>OS: upload android/wird-<digest>.apk
-  APK->>Main: set WIRD_APK_KEY and WIRD_APK_VERSION in helm/values.yaml
+  APK-->>You: run summary names the key and the version
+  You->>Main: pull request on Forgejo sets WIRD_APK_KEY and WIRD_APK_VERSION
   Main-->>API: ArgoCD rolls the pod
 ```
 
@@ -34,7 +35,8 @@ The `version:` line in [`app/pubspec.yaml`](../../app/pubspec.yaml) is what a lo
 1. Merge what should ship to `main`, after `./scripts/qa.sh` passes on a Mac.
 2. Wait for `release.yml` on that merge to finish its `release` job: it is what tags it. A `feat` raises the minor version, anything else the patch; a breaking change at `0.x` raises the minor.
 3. On GitHub (the app builds still run there), open **Actions → release-app → Run workflow** and keep the branch on `main`. [`release-app.yml`](../../.github/workflows/release-app.yml) runs [`app-checks.yml`](../../.github/workflows/app-checks.yml), then picks the newest `vX.Y.Z` tag on `main`.
-4. It then starts [`apk.yml`](../../.github/workflows/apk.yml) on `main`, with the tag as its `tag` input. The workflow file that runs is always the one on `main`, never the tag's. That run ends with a `chore(deploy)` commit on `main`, and the new build is live once ArgoCD syncs it.
+4. It then starts [`apk.yml`](../../.github/workflows/apk.yml) on `main`, with the tag as its `tag` input. The workflow file that runs is always the one on `main`, never the tag's. Its run summary ends with the key and the version it uploaded.
+5. Set `WIRD_APK_KEY` and `WIRD_APK_VERSION` to those two values in [`helm/values.yaml`](../../helm/values.yaml), in one pull request on Forgejo titled `chore(deploy): publish vX.Y.Z at /download/android`. The new build is live once it is merged and ArgoCD syncs it.
 
 The button refuses in two cases. One: `main` has commits past the tag that are not the bots' own `chore(release)` or `chore(deploy)` commits, so the tag would leave them out. Usually `release.yml` is still running. If those commits touch only Markdown or `helm/`, they have no run of their own: run `release` by hand on `main` in Forgejo's Actions tab to release them, then press the button again. Two: the tag is already published at `/download/android`. `apk.yml` refuses a tag that is not `vX.Y.Z` or is not on `main`, any missing signing value, and an APK signed with the debug key. Nothing is published then.
 
@@ -46,7 +48,7 @@ When a release adds a key to the body of a sync op, release it only after the `w
 
 ## When the build fails after the tag
 
-The tag was on `main` before the button was pressed. If a build then fails — the secret store, signing, the upload — do not press the button again: it dispatches both builds, and the one that passed (TestFlight, say) fails the second time on the build number it already used. Retry only the failed workflow: **Actions → apk** (or **ipa**) **→ Run workflow**, keep the branch on `main`, and type the tag `vX.Y.Z` in the `tag` input. It builds and publishes as if the button had started it.
+The tag was on `main` before the button was pressed. If a build then fails — the secret store, signing, the upload — do not press the button again: it dispatches both builds, and the one that passed (TestFlight, say) fails the second time on the build number it already used. Retry only the failed workflow: **Actions → apk** (or **ipa**) **→ Run workflow**, keep the branch on `main`, and type the tag `vX.Y.Z` in the `tag` input. It builds and uploads as if the button had started it.
 
 The object key carries the first 12 characters of the APK's sha256. A published key is never overwritten, so a phone resuming a download never gets half of one build and half of another. The route is served by [`apk.go`](../../server/internal/api/apk.go#L26).
 

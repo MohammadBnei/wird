@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   docs:
+    # The GitHub mirror has no such runner: there the job would queue for a day.
+    if: github.server_url != 'https://github.com'
     runs-on: k8s-ubuntu-latest
     timeout-minutes: 15
     steps:

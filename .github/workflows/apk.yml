@@ -1,9 +1,10 @@
 # release-app.yml (the release button) -> this workflow, dispatched on the
 # release tag it picked (release.yml cuts them), on main with the tag as the
 # `tag` input -> a release-signed arm64 APK -> s3://wird-models/android/
-# wird-<sha12>.apk -> WIRD_APK_KEY bumped in helm/values.yaml -> ArgoCD rolls
-# the pod, and https://wird.bnei.dev/download/android (server/internal/api/
-# apk.go) hands out the new build. docs/guides/releasing-the-apk.md is the
+# wird-<sha12>.apk -> a pull request on Forgejo sets WIRD_APK_KEY in
+# helm/values.yaml, by hand (ADR 0043) -> ArgoCD rolls the pod, and
+# https://wird.bnei.dev/download/android (server/internal/api/apk.go) hands
+# out the new build. docs/guides/releasing-the-apk.md is the
 # human version of this file.
 #
 # WHY ubuntu-latest AND NOT ukubi-build. The build box has 9.6 GB free, 4 GB of
@@ -68,10 +69,9 @@ jobs:
     if: github.server_url == 'https://github.com' && inputs.pepk == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # contents: write to push the WIRD_APK_KEY bump, the way release.yml
-    # pushes its image tag. id-token mints the OIDC token Infisical checks.
+    # id-token mints the OIDC token Infisical checks.
     permissions:
-      contents: write
+      contents: read
       id-token: write
     env:
       TAG: ${{ inputs.tag }}
@@ -221,39 +221,22 @@ jobs:
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "Uploaded \`$key\` ($(du -h "$apk" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
 
-      # Only a tag input publishes. The bump goes to main, the branch ArgoCD reads,
-      # whatever commit this run checked out. Pushing with GITHUB_TOKEN triggers
-      # no workflow, and release.yml ignores helm/** anyway, so no loop.
-      - name: Publish to /download/android
+      # This job cannot publish. ArgoCD reads main on Forgejo, and GitHub's main
+      # is a mirror the next sync overwrites: a commit pushed here is lost and
+      # the run still green. So it says what to publish, and a pull request on
+      # Forgejo publishes it (ADR 0043).
+      - name: What to publish
         if: inputs.tag != ''
         env:
           KEY: ${{ steps.upload.outputs.key }}
         run: |
           set -euo pipefail
-          git fetch -q origin main
-          git checkout -q -B main origin/main
-          # The tag names the release, v0.0.3, and the page prints it bare.
-          VERSION="${TAG#v}"
-          # Matches the line after `- name: <NAME>` only.
-          for pair in "WIRD_APK_KEY=${KEY}" "WIRD_APK_VERSION=${VERSION}"; do
-            name="${pair%%=*}" value="${pair#*=}"
-            sed -i -E "/^  - name: ${name}$/{n;s|^(    value: ).*|\1\"${value}\"|}" helm/values.yaml
-            # A sed that stops matching would leave the old build published
-            # and this run green. Silence must not read as success.
-            grep -A1 -x "  - name: ${name}" helm/values.yaml | grep -qx "    value: \"${value}\"" || {
-              echo "::error::${name} was not bumped — check the sed against helm/values.yaml"
-              exit 1
-            }
-          done
-          git config user.name "${GITHUB_ACTOR}"
-          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-          git add helm/values.yaml
-          git diff --cached --quiet && { echo "WIRD_APK_KEY and WIRD_APK_VERSION already at ${KEY}, ${VERSION}"; exit 0; }
-          git commit -q -m "chore(deploy): publish ${TAG} at /download/android"
-          # release.yml can push its own bump between the fetch and this push.
-          git pull -q --rebase origin main
-          git push -q origin main
-          echo "Published ${TAG}: https://wird.bnei.dev/download/android once ArgoCD syncs." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "**Not published yet.** Set both in \`helm/values.yaml\`, in one pull request on Forgejo:"
+            echo
+            echo "- \`WIRD_APK_KEY\`: \`${KEY}\`"
+            echo "- \`WIRD_APK_VERSION\`: \`${TAG#v}\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Google Play gets an app bundle, signed with the UPLOAD key, not the app
   # signing key: Play re-signs it with the app signing key it holds (the APK's
