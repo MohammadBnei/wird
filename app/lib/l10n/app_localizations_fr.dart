@@ -1487,6 +1487,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get study_fewerSenses => 'Moins de sens';
+
+  @override
+  String get study_hearWord => 'Écouter ce mot';
+
+  @override
   String get prepare_move_voice => 'Voix';
 
   @override

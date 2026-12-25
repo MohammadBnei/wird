@@ -165,7 +165,7 @@ Settings is the one drawer row that is not a route. It opens as a sheet over wha
 
 ### 5. A prayer is prepared, then recorded on the way back from it
 
-A prayer starts on the preparation screen. "Pray from this set" opens it on that set, through `prayTheSet` ([app.dart:453](../../app/lib/app.dart#L540-L544)), and home's "Prepare a prayer" door opens it with no set. The preparation screen pushes screen 1b, which writes nothing. When the reader comes back, however they left, the preparation screen writes what the prayer reached, then closes. A prayer the reader never returns from is not counted: the count may be short, never invented.
+A prayer starts on the preparation screen. "Pray from this set" opens it on that set, through `prayTheSet` ([app.dart:453](../../app/lib/app.dart#L554-L558)), and home's "Prepare a prayer" door opens it with no set. The preparation screen pushes screen 1b, which writes nothing. When the reader comes back, however they left, the preparation screen writes what the prayer reached, then closes. A prayer the reader never returns from is not counted: the count may be short, never invented.
 
 ```mermaid
 sequenceDiagram

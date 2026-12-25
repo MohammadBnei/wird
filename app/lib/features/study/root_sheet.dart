@@ -63,6 +63,9 @@ class RootSheet extends StatelessWidget {
     required this.db,
     required this.onDeepDive,
     required this.translations,
+    required this.sensesOpen,
+    required this.onSensesOpen,
+    this.onHear,
     this.previous,
     this.next,
   });
@@ -123,6 +126,14 @@ class RootSheet extends StatelessWidget {
 
   /// Whether the reader shows translations, which the other ayas follow.
   final bool translations;
+
+  /// Whether the senses list is open in full, which the reader's last choice
+  /// sets and the next word's sheet keeps.
+  final bool sensesOpen;
+  final ValueChanged<bool> onSensesOpen;
+
+  /// Sounds this word alone. Null where the sheet cannot sound it.
+  final void Function(StudyWord word)? onHear;
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +197,9 @@ class RootSheet extends StatelessWidget {
           db: db,
           onDeepDive: onDeepDive,
           translations: translations,
+          sensesOpen: sensesOpen,
+          onSensesOpen: onSensesOpen,
+          onHear: onHear,
         )._content(context, Nocturne.of(context), AppLocalizations.of(context)!);
 
   /// The word and its root's first senses, and below the fold the verdict,
@@ -376,6 +390,15 @@ class RootSheet extends StatelessWidget {
                       word.translit!,
                       style: TextStyle(fontSize: 11, color: n.textAt(0.6)),
                     ),
+                  if (onHear != null)
+                    IconButton(
+                      key: const Key('hear word'),
+                      tooltip: l.study_hearWord,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 18,
+                      icon: Icon(Icons.volume_up_rounded, color: n.textAt(0.7)),
+                      onPressed: () => onHear!(word),
+                    ),
                 ],
               ),
               if (meaning != null)
@@ -422,7 +445,12 @@ class RootSheet extends StatelessWidget {
       const SizedBox(height: 14),
       NocturneKicker(l.study_senses),
       const SizedBox(height: 2),
-      _Senses(key: ValueKey('senses ${root.letters}'), senses: senses),
+      _Senses(
+        key: ValueKey('senses ${root.letters}'),
+        senses: senses,
+        open: sensesOpen,
+        onOpen: onSensesOpen,
+      ),
     ];
   }
 
@@ -900,34 +928,36 @@ class _HandleState extends State<_Handle> {
   }
 }
 
-/// The senses, numbered, two at first and the rest on a tap. Keyed by root
-/// where it is built, so the next word's root starts short again.
-class _Senses extends StatefulWidget {
-  const _Senses({super.key, required this.senses});
+/// The senses, numbered, two at first and the rest on a tap. Whether the rest
+/// are open is the reader's choice, held by the app, so it carries from word
+/// to word and across launches.
+class _Senses extends StatelessWidget {
+  const _Senses({
+    super.key,
+    required this.senses,
+    required this.open,
+    required this.onOpen,
+  });
 
   final List<String> senses;
+  final bool open;
+  final ValueChanged<bool> onOpen;
 
-  @override
-  State<_Senses> createState() => _SensesState();
-}
-
-class _SensesState extends State<_Senses> {
   /// ponytail: two, because the first sense leads and the second usually
   /// tells its family apart. Revisit if readers open the rest on most words.
   static const _shown = 2;
-  bool _all = false;
 
   @override
   Widget build(BuildContext context) {
     final n = Nocturne.of(context);
     final l = AppLocalizations.of(context)!;
-    final senses = widget.senses;
-    final hidden = _all ? 0 : senses.length - _shown;
+    final senses = this.senses;
+    final hidden = open ? 0 : senses.length - _shown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, sense)
-            in senses.take(_all ? senses.length : _shown).indexed)
+            in senses.take(open ? senses.length : _shown).indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
@@ -954,13 +984,15 @@ class _SensesState extends State<_Senses> {
               ],
             ),
           ),
-        if (hidden > 0)
+        if (senses.length > _shown)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
-              key: const Key('more senses'),
-              onPressed: () => setState(() => _all = true),
-              child: Text(l.study_moreSenses(hidden)),
+              key: Key(open ? 'fewer senses' : 'more senses'),
+              onPressed: () => onOpen(!open),
+              child: Text(
+                open ? l.study_fewerSenses : l.study_moreSenses(hidden),
+              ),
             ),
           ),
       ],

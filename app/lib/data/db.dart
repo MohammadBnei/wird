@@ -626,12 +626,16 @@ const defaultRootOpen = false;
 /// Each aya's translation is shown under it until the reader turns it off.
 const defaultAyaTranslation = true;
 
+/// The senses of a root open at two until the reader opens the rest.
+const defaultSensesOpen = false;
+
 typedef DisplayPrefs = ({
   int display,
   double arabicSize,
   bool headerOpen,
   bool rootOpen,
   bool ayaTranslation,
+  bool sensesOpen,
 });
 
 /// Adds the columns a `display_prefs` written before either end of screen 1a
@@ -645,6 +649,7 @@ Future<void> ensureChromeColumns(Database db) async {
     // the panel open and never folded it.
     ('root_open', true),
     ('aya_translation', defaultAyaTranslation),
+    ('senses_open', defaultSensesOpen),
   ]) {
     if (have.contains(column)) continue;
     await db.execute(
@@ -663,6 +668,7 @@ Future<DisplayPrefs> displayPrefs(Database db) async {
       headerOpen: defaultHeaderOpen,
       rootOpen: defaultRootOpen,
       ayaTranslation: defaultAyaTranslation,
+      sensesOpen: defaultSensesOpen,
     );
   }
   return (
@@ -671,6 +677,7 @@ Future<DisplayPrefs> displayPrefs(Database db) async {
     headerOpen: rows.first['header_open'] == 1,
     rootOpen: rows.first['root_open'] == 1,
     ayaTranslation: rows.first['aya_translation'] == 1,
+    sensesOpen: rows.first['senses_open'] == 1,
   );
 }
 
@@ -683,6 +690,7 @@ Future<void> setDisplayPrefs(
   required bool headerOpen,
   required bool rootOpen,
   required bool ayaTranslation,
+  required bool sensesOpen,
 }) => db.insert('display_prefs', {
   'id': 1,
   'display': display,
@@ -690,6 +698,7 @@ Future<void> setDisplayPrefs(
   'header_open': headerOpen ? 1 : 0,
   'root_open': rootOpen ? 1 : 0,
   'aya_translation': ayaTranslation ? 1 : 0,
+  'senses_open': sensesOpen ? 1 : 0,
 }, conflictAlgorithm: ConflictAlgorithm.replace);
 
 /// How a prayer is prepared until the reader changes it: Maghrib, voice and

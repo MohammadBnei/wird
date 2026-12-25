@@ -408,6 +408,8 @@
   "dashboard_readSet": "Lire ce passage",
   "dashboard_continue": "Reprendre {sura} · {ref}",
   "study_moreSenses": "{count, plural, =1{1 autre sens} other{{count} autres sens}}",
+  "study_fewerSenses": "Moins de sens",
+  "study_hearWord": "Écouter ce mot",
   "prepare_move_voice": "Voix",
   "prepare_move_steady": "Régulier",
   "prepare_move_tap": "Toucher",

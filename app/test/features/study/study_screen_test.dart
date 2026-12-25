@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
+import 'package:wird/data/db.dart';
 import 'package:wird/features/study/word_row.dart';
 import 'package:record/record.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -583,6 +584,51 @@ void main() {
       tester.getTopLeft(find.byKey(const Key('form'))).dy,
       greaterThan(more),
     );
+  });
+
+  // The failure: a reader who wants every sense opens the rest again on each
+  // word, and once open nothing closes them.
+  testWidgets('the senses a reader opened are short again on the next root, or '
+      'cannot be closed', (tester) async {
+    await seedSenses(db, {
+      'قرأ': 'to gather; to recite; to study',
+      'علق': 'to cling; to hang; to depend',
+    });
+    await openStudy(tester);
+    await tester.tap(find.byKey(const Key('more senses')));
+    await tester.pumpAndSettle();
+    expect((await displayPrefs(db)).sensesOpen, isTrue);
+
+    await tester.tap(tile(96002004));
+    await tester.pumpAndSettle();
+    expect(find.text('to depend'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('fewer senses')));
+    await tester.pumpAndSettle();
+    expect(find.text('to depend'), findsNothing);
+    expect((await displayPrefs(db)).sensesOpen, isFalse);
+  });
+
+  // The failure: the sheet's button sounds nothing, or another word. This
+  // phone has never been online, so the word's transliteration on its own tile
+  // stands in for the sound.
+  testWidgets('the button under the open word does not ask for that word', (
+    tester,
+  ) async {
+    await openStudy(tester);
+    final rows = await db.query('words', where: 'id = 96002004');
+    final translit = rows.single['translit']! as String;
+    final heard = find.descendant(
+      of: tile(96002004),
+      matching: find.text(translit),
+    );
+    await tester.tap(tile(96002004));
+    await tester.pumpAndSettle();
+    expect(heard, findsNothing);
+
+    await tester.tap(find.byKey(const Key('hear word')));
+    await settlePlayer(tester);
+    expect(heard, findsOneWidget);
   });
 
   testWidgets("the other ayas show a root's aya with none of its root's words "

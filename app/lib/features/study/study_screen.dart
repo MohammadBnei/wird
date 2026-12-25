@@ -763,6 +763,9 @@ class _StudyScreenState extends State<StudyScreen> {
       onDeepDive: (ayahId, letters) =>
           _visit(Routes.deepDive, (ayahId: ayahId, letters: letters)),
       translations: _prefs.ayaTranslation,
+      sensesOpen: _prefs.sensesOpen,
+      onSensesOpen: (open) => _prefs.setSensesOpen(open),
+      onHear: _speak,
       onAya: (aya) {
         _release();
         setState(() => _away = aya);

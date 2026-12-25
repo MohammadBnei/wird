@@ -2543,6 +2543,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 more sense} other{{count} more senses}}'**
   String study_moreSenses(int count);
 
+  /// Under a root's senses in the reading screen's sheet, when all of them are open: closes the list back to the first two.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer senses'**
+  String get study_fewerSenses;
+
+  /// Tooltip and label of the button in the reading screen's sheet that plays only the open word's recitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear this word'**
+  String get study_hearWord;
+
   /// The first of the three ways the text moves on the prayer preparation: it follows the reader's recitation, with the steady pace as its fallback.
   ///
   /// In en, this message translates to:

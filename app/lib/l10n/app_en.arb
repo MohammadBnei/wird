@@ -1914,6 +1914,14 @@
       "count": {"type": "int"}
     }
   },
+  "study_fewerSenses": "Fewer senses",
+  "@study_fewerSenses": {
+    "description": "Under a root's senses in the reading screen's sheet, when all of them are open: closes the list back to the first two."
+  },
+  "study_hearWord": "Hear this word",
+  "@study_hearWord": {
+    "description": "Tooltip and label of the button in the reading screen's sheet that plays only the open word's recitation."
+  },
   "prepare_move_voice": "Voice",
   "@prepare_move_voice": {
     "description": "The first of the three ways the text moves on the prayer preparation: it follows the reader's recitation, with the steady pace as its fallback."

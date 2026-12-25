@@ -354,6 +354,7 @@ class Prefs extends ChangeNotifier {
     this._headerOpen,
     this._rootOpen,
     this._ayaTranslation,
+    this._sensesOpen,
     this._mic,
     this._locale,
     ({String reciter, bool wordByWord}) audio,
@@ -374,6 +375,7 @@ class Prefs extends ChangeNotifier {
       display.headerOpen,
       display.rootOpen,
       display.ayaTranslation,
+      display.sensesOpen,
       await micPermission(db),
       await languagePref(db),
       await audioPref(db),
@@ -388,6 +390,7 @@ class Prefs extends ChangeNotifier {
   bool _headerOpen;
   bool _rootOpen;
   bool _ayaTranslation;
+  bool _sensesOpen;
   MicPermission _mic;
   String? _locale;
   String _reciter;
@@ -410,6 +413,10 @@ class Prefs extends ChangeNotifier {
   /// Whether each aya's translation is drawn under it on the reading screen:
   /// Pickthall's English or Rashid Maash's French, by the reader's language.
   bool get ayaTranslation => _ayaTranslation;
+
+  /// Whether a root's senses are all open, or only the first two. Kept across
+  /// words and launches: a reader who opened the full list wants it next time.
+  bool get sensesOpen => _sensesOpen;
 
   MicPermission get mic => _mic;
 
@@ -515,6 +522,12 @@ class Prefs extends ChangeNotifier {
     await _write();
   }
 
+  Future<void> setSensesOpen(bool open) async {
+    _sensesOpen = open;
+    notifyListeners();
+    await _write();
+  }
+
   Future<void> setAyaTranslation(bool shown) async {
     _ayaTranslation = shown;
     notifyListeners();
@@ -528,6 +541,7 @@ class Prefs extends ChangeNotifier {
     headerOpen: _headerOpen,
     rootOpen: _rootOpen,
     ayaTranslation: _ayaTranslation,
+    sensesOpen: _sensesOpen,
   );
 
   Future<void> askForTheMic() async {
