@@ -353,7 +353,7 @@ func writeZip(t *testing.T, files map[string]string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	zw := zip.NewWriter(f)
 	for name, body := range files {
 		w, err := zw.Create(name)

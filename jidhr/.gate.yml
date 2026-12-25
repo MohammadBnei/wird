@@ -1,7 +1,3 @@
 # What this module tells the Go gate (ukubi-go README, "The gate"). The rules are ukubi-go's.
 backlog: true
-exclusions:
-  # A deferred close or rollback here ends a read, or follows a commit that was checked. A file that was written is closed
-  # with its error checked, never in a defer.
-  - {linters: [errcheck], source: '^\s*defer '}
 # No ukubicheck key: server/state_test.go runs its analyzers on this module too.

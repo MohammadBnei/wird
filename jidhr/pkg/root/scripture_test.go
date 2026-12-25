@@ -296,7 +296,7 @@ func TestNoSpellingRecordedAsRootlessIsAnsweredARootWithNothingToSaySo(t *testin
 	if err != nil {
 		t.Fatalf("open the Qur'anic corpus: %v", err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	var c Corpus
 	if err := json.NewDecoder(f).Decode(&c); err != nil {
 		t.Fatalf("read the Qur'anic corpus: %v", err)

@@ -19,7 +19,7 @@ func quranResolver(t *testing.T) *Resolver {
 	if err != nil {
 		t.Fatalf("open the Qur'anic corpus: %v", err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	s, err := LoadMemoryStore(f)
 	if err != nil {
 		t.Fatalf("load the Qur'anic corpus: %v", err)

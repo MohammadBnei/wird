@@ -26,7 +26,7 @@ func Table(path, heading string) ([]Row, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	var rows []Row
 	under, in := false, false
 	for sc := bufio.NewScanner(f); sc.Scan(); {

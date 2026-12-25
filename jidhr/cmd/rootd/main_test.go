@@ -82,7 +82,7 @@ func TestMainSendsTheSpansOfTheDrainBeforeItExits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
+	defer conn.Close() //nolint:errcheck // only read
 	_, _ = fmt.Fprintf(conn, "POST /v1/roots:batch HTTP/1.1\r\nHost: rootd\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s", len(body), body[:5])
 	time.Sleep(300 * time.Millisecond)
 	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {

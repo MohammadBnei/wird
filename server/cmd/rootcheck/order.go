@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -32,21 +33,24 @@ func Order(w io.Writer, roots map[string]*rootsense.Root, tsv string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 
-	moved := 0
+	var (
+		out   strings.Builder
+		moved int
+	)
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		line := sc.Text()
 		col := strings.Split(line, "\t")
 		root := roots[col[0]]
 		if strings.HasPrefix(line, "#") || strings.TrimSpace(line) == "" || len(col) < 2 || root == nil {
-			fmt.Fprintln(w, line)
+			fmt.Fprintln(&out, line)
 			continue
 		}
 		en := strings.Split(col[1], ";")
 		if len(en) < 2 {
-			fmt.Fprintln(w, line)
+			fmt.Fprintln(&out, line)
 			continue
 		}
 		var fr []string
@@ -56,7 +60,7 @@ func Order(w io.Writer, roots map[string]*rootsense.Root, tsv string) error {
 				// One language making more claims than the other is a fault in
 				// the row, not something to permute quietly around.
 				slog.Info("row left as written", "root", col[0], "english_clauses", len(en), "french_clauses", len(fr))
-				fmt.Fprintln(w, line)
+				fmt.Fprintln(&out, line)
 				continue
 			}
 		}
@@ -88,8 +92,9 @@ func Order(w io.Writer, roots map[string]*rootsense.Root, tsv string) error {
 		} else if len(col) > 2 {
 			row = append(row, col[2])
 		}
-		fmt.Fprintln(w, strings.Join(row, "\t"))
+		fmt.Fprintln(&out, strings.Join(row, "\t"))
 	}
 	fmt.Fprintf(os.Stderr, "%d senses now lead with a different clause\n", moved)
-	return sc.Err()
+	_, err = io.WriteString(w, out.String())
+	return errors.Join(sc.Err(), err)
 }

@@ -1,11 +1,11 @@
 # What this module tells the Go gate (ukubi-go README, "The gate"). The rules are ukubi-go's.
 backlog: true
 exclusions:
-  # A deferred close or rollback here ends a read, or follows a commit that was checked. A file that was written is closed
-  # with its error checked, never in a defer.
-  - {linters: [errcheck], source: '^\s*defer '}
+  # Closing a query, a database that was read, a response body or a finished transaction loses nothing. A file is not here:
+  # closing one that was written can fail with the data.
+  - {linters: [errcheck], source: '^\s*defer (rows|forms|rootless|st|db|conn|zr|tx|resp\.Body)\.(Close|Rollback)\('}
   # Reports to the terminal, a flag's usage text, a response body: nobody is left to tell when the write fails.
-  - path: ^(cmd/rootcheck/|cmd/[a-z]+/config\.go|internal/rootsense/calibration\.go|internal/lane/lane\.go|internal/api/applinks\.go)
+  - path: ^(cmd/rootcheck/(build|config|cost|evidence|main|scan|survey)\.go|cmd/[a-z]+/config\.go|internal/rootsense/calibration\.go|internal/lane/lane\.go|internal/api/applinks\.go)
     linters: [errcheck]
     text: fmt\.Fprint|\.Flush
 # No ukubicheck key: errkeys_test.go and state_test.go run its analyzers, env_test.go holds the env rule.

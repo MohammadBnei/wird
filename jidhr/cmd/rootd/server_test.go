@@ -41,7 +41,7 @@ func testServer(t *testing.T, store root.Store) *server {
 		if err != nil {
 			t.Fatalf("open the seed corpus: %v", err)
 		}
-		defer f.Close()
+		defer f.Close() //nolint:errcheck // only read
 		memory, err := root.LoadMemoryStore(f)
 		if err != nil {
 			t.Fatalf("load the seed corpus: %v", err)

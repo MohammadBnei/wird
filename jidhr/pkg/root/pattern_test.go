@@ -425,7 +425,7 @@ func TestEveryLetterTheNormaliserFoldsOntoAnotherIsAFoldThisRungCanReadBackwards
 	if err != nil {
 		t.Fatalf("open the normaliser contract: %v", err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	var contract struct {
 		Fold map[string]string `json:"fold"`
 	}

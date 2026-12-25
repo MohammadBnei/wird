@@ -21,7 +21,7 @@ func Cost(w io.Writer, roots map[string]*rootsense.Root, tsv string, bar rootsen
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 
 	type cand struct {
 		root, sense string

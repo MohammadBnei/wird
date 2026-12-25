@@ -120,7 +120,7 @@ func documented(t *testing.T, path string) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	var names []string
 	in := false
 	for sc := bufio.NewScanner(f); sc.Scan(); {

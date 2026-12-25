@@ -419,7 +419,7 @@ func loadMorphologyCounts(path string) (map[string]int, int, int, error) {
 	if err != nil {
 		return nil, 0, 0, err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 
 	words := map[string]map[int]bool{}
 	roots := map[string]bool{}

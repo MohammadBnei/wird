@@ -91,7 +91,7 @@ func TestAProposalThatShipsNothingDoesNotRefuseARootTheCorpusBearsOut(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	if err := json.NewDecoder(f).Decode(&bundle); err != nil {
 		t.Fatal(err)
 	}

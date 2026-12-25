@@ -114,7 +114,7 @@ func ReadCandidates(path string) ([]Candidate, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	var out []Candidate
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

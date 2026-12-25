@@ -155,7 +155,7 @@ func load(path string, known map[string]bool) ([]store.Sense, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 
 	var senses []store.Sense
 	var errs []error

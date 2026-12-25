@@ -126,6 +126,7 @@ func (s *stage) keep(t *tally, root string, about subject, got drafted) {
 		about.LaneHow, s.prompt.sha, s.cfg.Model); err != nil {
 		slog.Warn("draft not written", "root", root, "err", err)
 		t.failed++
+		t.unwritten++
 		t.fell = append(t.fell, root)
 		return
 	}
@@ -136,7 +137,7 @@ func (s *stage) keep(t *tally, root string, about subject, got drafted) {
 // tally is what a run reports, and it keeps a provider's refusal apart from a
 // fault in what came back: conflating them sends you to the wrong file.
 type tally struct {
-	did, skipped, failed, refused int
+	did, skipped, failed, refused, unwritten int
 	// Which roots failed, so a run that is piped through `tail` — which every
 	// long one is — can still say what to re-run. The per-root reason is printed
 	// as it happens and scrolls away; this line is at the end, where it survives.
@@ -153,6 +154,9 @@ func (t tally) report(what, where string, dry bool) error {
 		return nil
 	}
 	fmt.Fprintf(os.Stderr, "re-run them with:  -roots %s\n", strings.Join(t.fell, ","))
+	if t.unwritten > 0 {
+		return fmt.Errorf("%d roots failed, %d of them because the row could not be written to %s", t.failed, t.unwritten, where)
+	}
 	if t.refused > 0 {
 		return fmt.Errorf("%d roots failed because the provider refused (%d of them): credit, "+
 			"rate limit, or reachability. Nothing to change here — re-run to resume, or point "+
@@ -319,7 +323,7 @@ func readTSV(path string) ([][]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
+	defer file.Close() //nolint:errcheck // only read
 	r := csv.NewReader(file)
 	r.Comma = '\t'
 	r.FieldsPerRecord = -1

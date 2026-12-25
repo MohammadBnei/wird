@@ -223,7 +223,7 @@ func readJSON(path string, v any) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 	return json.NewDecoder(f).Decode(v)
 }
 
@@ -525,7 +525,7 @@ func loadMorphology(path string) (morphology, error) {
 	if err != nil {
 		return morphology{}, err
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // only read
 
 	segs := map[[2]int][]morphSegment{}
 	roots := map[[2]int]string{}
