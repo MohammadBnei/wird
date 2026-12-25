@@ -27,7 +27,7 @@ func corpusDB(t *testing.T, statements ...string) *sql.DB {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 
 	schema := []string{
 		`CREATE TABLE roots (letters TEXT PRIMARY KEY, display TEXT NOT NULL, translit TEXT NOT NULL, quran_occurrences INTEGER NOT NULL, sources TEXT NOT NULL DEFAULT '')`,

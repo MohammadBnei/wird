@@ -133,7 +133,7 @@ taking the licence, so it is not something to work around.
   2. give an email address and accept the terms
   3. save %s at %s
 
-Then run this again. Everything else downloads on its own.`,
+Then run this again. Everything else downloads on its own`,
 			path, corpusPage, corpusFile, corpusPage, corpusFile, path)
 	}
 	if err != nil {
@@ -485,7 +485,7 @@ func checksums(dir string, suras []int, recitations []string) ([]fileSum, error)
 		}
 		h := sha256.New()
 		n, err := io.Copy(h, f)
-		f.Close()
+		_ = f.Close()
 		if err != nil {
 			return nil, err
 		}

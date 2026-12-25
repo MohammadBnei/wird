@@ -244,7 +244,7 @@ func write(path string, c root.Corpus) error {
 	enc.SetIndent("", "")
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(corpusFile{Note: note, Corpus: c}); err != nil {
-		f.Close()
+		_ = f.Close()
 		return err
 	}
 	// The close is the write: a deferred one drops the error that says the file on

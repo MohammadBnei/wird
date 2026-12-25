@@ -44,7 +44,7 @@ func TestServeDrainsInFlightOnCancel(t *testing.T) {
 			got <- 0
 			return
 		}
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		got <- resp.StatusCode
 	}()
 	<-entered
@@ -57,7 +57,7 @@ func TestServeDrainsInFlightOnCancel(t *testing.T) {
 			refused = true
 			break
 		}
-		c.Close()
+		_ = c.Close()
 		time.Sleep(10 * time.Millisecond)
 	}
 	if !refused {
@@ -95,7 +95,7 @@ func TestServeAnswersWhileEndpointsSettle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a request just after SIGTERM: %v, want it answered", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if err := <-served; err != nil {
 		t.Errorf("Serve: %v, want nil", err)
 	}
@@ -113,11 +113,13 @@ func TestServeErrorLogIsError(t *testing.T) {
 	log := slog.New(slog.NewJSONHandler(lockedWriter{&mu, &buf}, nil))
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	go serve(ctx, ln, http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("boom") }), log, 0)
+	go func() {
+		_ = serve(ctx, ln, http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("boom") }), log, 0)
+	}()
 
 	if resp, err := http.Get("http://" + ln.Addr().String()); err == nil {
-		io.Copy(io.Discard, resp.Body)
-		resp.Body.Close()
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
 	}
 	deadline := time.Now().Add(5 * time.Second)
 	for {

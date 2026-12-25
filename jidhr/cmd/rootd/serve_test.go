@@ -42,7 +42,7 @@ func TestServeDrainsInFlightOnCancel(t *testing.T) {
 			got <- 0
 			return
 		}
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		got <- resp.StatusCode
 	}()
 	<-entered

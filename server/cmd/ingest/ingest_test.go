@@ -254,7 +254,7 @@ func TestADuplicateRevelationOrderIsRejectedSoTheChronologicalWalkCannotSkipASur
 
 func TestAFinishedDownloadIsNotFetchedAgainOnARerun(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `{"ok":true}`)
+		_, _ = fmt.Fprint(w, `{"ok":true}`)
 	}))
 	defer srv.Close()
 
@@ -295,7 +295,7 @@ func TestARateLimitedRequestIsRetriedInsteadOfLosingTheSura(t *testing.T) {
 			w.WriteHeader(http.StatusTooManyRequests)
 			return
 		}
-		fmt.Fprint(w, `{"ok":true}`)
+		_, _ = fmt.Fprint(w, `{"ok":true}`)
 	}))
 	defer srv.Close()
 

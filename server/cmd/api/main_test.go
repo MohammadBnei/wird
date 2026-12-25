@@ -91,7 +91,7 @@ func TestMainDrainsOnSIGTERM(t *testing.T) {
 			t.Errorf("a request while settling: %v", err)
 			return
 		}
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		status = resp.StatusCode
 	})
 	all := strings.Join(out, "\n")

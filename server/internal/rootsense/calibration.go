@@ -242,7 +242,7 @@ func Calibrate(roots map[string]*Root) (Separation, error) {
 	for _, c := range Calibration {
 		r, ok := roots[c.Root]
 		if !ok {
-			return sep, fmt.Errorf("Calibration root %q not in corpus", c.Root)
+			return sep, fmt.Errorf("calibration root %q not in corpus", c.Root)
 		}
 		res := Check(r, c.Sense)
 		s := res.Score

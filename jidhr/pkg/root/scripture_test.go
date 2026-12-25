@@ -271,7 +271,7 @@ func TestAWordTheCorpusWritesWithAPauseMarkIsReachedByTypingTheWord(t *testing.T
 // nothing. Drop TrimMarks from key() and this is what goes red.
 func TestAWordPastedWithItsRecitationMarkStillOnItReachesTheWord(t *testing.T) {
 	r := quranResolver(t)
-	for _, pasted := range []string{"ٱلْحَمْدُ ۩", "۞ ٱلْحَمْدُ", "ٱلْحَمْدُ ۝", "الحمد ۩"} {
+	for _, pasted := range []string{"ٱلْحَمْدُ ۩", "۞ ٱلْحَمْدُ", "ٱلْحَمْدُ \u06dd", "الحمد ۩"} {
 		got, err := r.Resolve(context.Background(), pasted, nil)
 		if err != nil {
 			t.Errorf("%s: pasted out of a mushaf with its mark, this reaches nothing: %v", pasted, err)

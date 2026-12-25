@@ -83,18 +83,18 @@ func TestMainSendsTheSpansOfTheDrainBeforeItExits(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	fmt.Fprintf(conn, "POST /v1/roots:batch HTTP/1.1\r\nHost: rootd\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s", len(body), body[:5])
+	_, _ = fmt.Fprintf(conn, "POST /v1/roots:batch HTTP/1.1\r\nHost: rootd\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s", len(body), body[:5])
 	time.Sleep(300 * time.Millisecond)
 	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
 	}
 	time.Sleep(300 * time.Millisecond)
-	fmt.Fprint(conn, body[5:])
+	_, _ = fmt.Fprint(conn, body[5:])
 	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
 	if err != nil {
 		t.Fatalf("the request in flight: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	// Positive control: the request in flight finished.
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("POST /v1/roots:batch in flight answered %d, want 200", resp.StatusCode)

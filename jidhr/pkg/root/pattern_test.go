@@ -306,7 +306,7 @@ func TestAProperNounThatHappensToFitAWaznIsAMissRatherThanARoot(t *testing.T) {
 	// refuse them; only a record of which words are built from which root can.
 	r := testResolver(t)
 	for _, word := range []string{"مريم", "موسى", "تونس", "سارة", "باريس", "امريكا"} {
-		missFor(t, r, word)
+		_, _ = missFor(t, r, word)
 	}
 }
 
@@ -406,7 +406,7 @@ func TestAFormEightVerbWhoseFirstRadicalMergedIntoThePatternIsAMissAndNotThePatt
 	// ت-ص-ل, and the reader may be shown that reading but never told it is the root.
 	r := testResolver(t)
 	for _, word := range []string{"اتصل", "اتفق"} {
-		missFor(t, r, word)
+		_, _ = missFor(t, r, word)
 	}
 }
 

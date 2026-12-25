@@ -103,7 +103,9 @@ func begin(c Config, header string) (*stage, error) {
 			return nil, err
 		}
 		if info, err := s.file.Stat(); err == nil && info.Size() == 0 {
-			fmt.Fprintln(s.file, header)
+			if _, err := fmt.Fprintln(s.file, header); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return s, nil
@@ -111,9 +113,24 @@ func begin(c Config, header string) (*stage, error) {
 
 func (s *stage) close() {
 	if s.file != nil {
-		s.file.Close()
+		_ = s.file.Close() // every row was written, and its error checked, as it came
 	}
-	s.conn.Close()
+	_ = s.conn.Close() // only read
+}
+
+// keep writes one draft's row. A row that did not reach the file is a failed root, neither the provider's fault nor the
+// reply's.
+func (s *stage) keep(t *tally, root string, about subject, got drafted) {
+	if _, err := fmt.Fprintf(s.file, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
+		root, tab(got.SenseEn), tab(got.SenseFr), tab(got.PoeticEn), tab(got.PoeticFr),
+		about.LaneHow, s.prompt.sha, s.cfg.Model); err != nil {
+		slog.Warn("draft not written", "root", root, "err", err)
+		t.failed++
+		t.fell = append(t.fell, root)
+		return
+	}
+	t.did++
+	fmt.Fprintf(os.Stderr, "  %s ✓ %s\n", root, firstLine(got.SenseEn))
 }
 
 // tally is what a run reports, and it keeps a provider's refusal apart from a
@@ -239,11 +256,7 @@ func draftStage(c Config) error {
 				t.blame(root, err, raw)
 				return
 			}
-			fmt.Fprintf(s.file, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
-				root, tab(got.SenseEn), tab(got.SenseFr), tab(got.PoeticEn), tab(got.PoeticFr),
-				subject.LaneHow, s.prompt.sha, c.Model)
-			t.did++
-			fmt.Fprintf(os.Stderr, "  %s ✓ %s\n", root, firstLine(got.SenseEn))
+			s.keep(&t, root, subject, got)
 		}(root)
 	}
 	wg.Wait()

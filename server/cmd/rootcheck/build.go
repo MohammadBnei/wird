@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -289,10 +290,10 @@ func Build(w io.Writer, roots map[string]*rootsense.Root, tsv, out string, bar r
 	if err != nil {
 		return err
 	}
-	defer f.Close()
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(bundle); err != nil {
+	// The close can be what says the file on disk is short.
+	if err := errors.Join(enc.Encode(bundle), f.Close()); err != nil {
 		return err
 	}
 

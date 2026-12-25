@@ -48,7 +48,7 @@ func extractTimings(zipPath, dir string, recitations []string) error {
 			return err
 		}
 		b, err := io.ReadAll(rc)
-		rc.Close()
+		_ = rc.Close()
 		if err != nil {
 			return err
 		}
